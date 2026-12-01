@@ -1,0 +1,18 @@
+DROP POLICY IF EXISTS "auth read settings" ON public.app_settings;
+CREATE POLICY "staff read settings" ON public.app_settings FOR SELECT TO authenticated USING (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'reviewer'));
+DROP POLICY IF EXISTS "auth read audit" ON public.audit_events;
+CREATE POLICY "staff read audit" ON public.audit_events FOR SELECT TO authenticated USING (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'reviewer'));
+DROP POLICY IF EXISTS "auth read eval" ON public.evaluations;
+CREATE POLICY "staff read eval" ON public.evaluations FOR SELECT TO authenticated USING (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'reviewer'));
+DROP POLICY IF EXISTS "auth read nv" ON public.note_versions;
+CREATE POLICY "staff read nv" ON public.note_versions FOR SELECT TO authenticated USING (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'reviewer'));
+DROP POLICY IF EXISTS "auth read notes" ON public.notes;
+CREATE POLICY "staff read notes" ON public.notes FOR SELECT TO authenticated USING (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'reviewer'));
+DROP POLICY IF EXISTS "auth read ra" ON public.review_actions;
+CREATE POLICY "staff read ra" ON public.review_actions FOR SELECT TO authenticated USING (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'reviewer'));
+DROP POLICY IF EXISTS "auth read rules" ON public.rules;
+CREATE POLICY "staff read rules" ON public.rules FOR SELECT TO authenticated USING (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'reviewer'));
+DROP POLICY IF EXISTS "auth read sources" ON public.sources;
+CREATE POLICY "staff read sources" ON public.sources FOR SELECT TO authenticated USING (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'reviewer'));
+DROP POLICY IF EXISTS "auth read tc" ON public.test_cases;
+CREATE POLICY "staff read tc" ON public.test_cases FOR SELECT TO authenticated USING (public.has_role(auth.uid(),'admin') OR public.has_role(auth.uid(),'reviewer'));

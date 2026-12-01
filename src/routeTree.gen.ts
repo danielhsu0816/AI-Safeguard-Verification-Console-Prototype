@@ -16,6 +16,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated/audit'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedGroup2RouteImport } from './routes/_authenticated/group2'
+import { Route as AuthenticatedInsightsRouteImport } from './routes/_authenticated/insights'
 import { Route as AuthenticatedRegistryRouteImport } from './routes/_authenticated/registry'
 import { Route as AuthenticatedReviewRouteImport } from './routes/_authenticated/review'
 import { Route as AuthenticatedRevisionsRouteImport } from './routes/_authenticated/revisions'
@@ -57,6 +58,11 @@ const AuthenticatedGroup2Route = AuthenticatedGroup2RouteImport.update({
   path: '/group2',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedInsightsRoute = AuthenticatedInsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRegistryRoute = AuthenticatedRegistryRouteImport.update({
   id: '/registry',
   path: '/registry',
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/audit': typeof AuthenticatedAuditRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/group2': typeof AuthenticatedGroup2Route
+  '/insights': typeof AuthenticatedInsightsRoute
   '/registry': typeof AuthenticatedRegistryRoute
   '/review': typeof AuthenticatedReviewRoute
   '/revisions': typeof AuthenticatedRevisionsRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/audit': typeof AuthenticatedAuditRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/group2': typeof AuthenticatedGroup2Route
+  '/insights': typeof AuthenticatedInsightsRoute
   '/registry': typeof AuthenticatedRegistryRoute
   '/review': typeof AuthenticatedReviewRoute
   '/revisions': typeof AuthenticatedRevisionsRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/_authenticated/audit': typeof AuthenticatedAuditRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/group2': typeof AuthenticatedGroup2Route
+  '/_authenticated/insights': typeof AuthenticatedInsightsRoute
   '/_authenticated/registry': typeof AuthenticatedRegistryRoute
   '/_authenticated/review': typeof AuthenticatedReviewRoute
   '/_authenticated/revisions': typeof AuthenticatedRevisionsRoute
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/audit'
     | '/dashboard'
     | '/group2'
+    | '/insights'
     | '/registry'
     | '/review'
     | '/revisions'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/audit'
     | '/dashboard'
     | '/group2'
+    | '/insights'
     | '/registry'
     | '/review'
     | '/revisions'
@@ -170,6 +181,7 @@ export interface FileRouteTypes {
     | '/_authenticated/audit'
     | '/_authenticated/dashboard'
     | '/_authenticated/group2'
+    | '/_authenticated/insights'
     | '/_authenticated/registry'
     | '/_authenticated/review'
     | '/_authenticated/revisions'
@@ -236,6 +248,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGroup2RouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/insights': {
+      id: '/_authenticated/insights'
+      path: '/insights'
+      fullPath: '/insights'
+      preLoaderRoute: typeof AuthenticatedInsightsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/registry': {
       id: '/_authenticated/registry'
       path: '/registry'
@@ -285,6 +304,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAuditRoute: typeof AuthenticatedAuditRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedGroup2Route: typeof AuthenticatedGroup2Route
+  AuthenticatedInsightsRoute: typeof AuthenticatedInsightsRoute
   AuthenticatedRegistryRoute: typeof AuthenticatedRegistryRoute
   AuthenticatedReviewRoute: typeof AuthenticatedReviewRoute
   AuthenticatedRevisionsRoute: typeof AuthenticatedRevisionsRoute
@@ -297,6 +317,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAuditRoute: AuthenticatedAuditRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedGroup2Route: AuthenticatedGroup2Route,
+  AuthenticatedInsightsRoute: AuthenticatedInsightsRoute,
   AuthenticatedRegistryRoute: AuthenticatedRegistryRoute,
   AuthenticatedReviewRoute: AuthenticatedReviewRoute,
   AuthenticatedRevisionsRoute: AuthenticatedRevisionsRoute,

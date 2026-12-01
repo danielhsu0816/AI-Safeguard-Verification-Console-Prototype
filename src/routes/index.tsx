@@ -1,4 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { AUTH_REQUIRED } from "@/lib/access/demo-mode";
+import { HAS_CLOUD_ENV } from "@/lib/access/cloud-env";
 import { SignInConsole } from "@/components/app/sign-in-console";
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -11,6 +13,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  beforeLoad: () => { if (!AUTH_REQUIRED || !HAS_CLOUD_ENV) throw redirect({ to: "/dashboard" }); },
   component: SignInConsole,
 });
 

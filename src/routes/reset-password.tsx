@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { AUTH_REQUIRED } from "@/lib/access/demo-mode";
+import { HAS_CLOUD_ENV } from "@/lib/access/cloud-env";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +20,7 @@ export const Route = createFileRoute("/reset-password")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  beforeLoad: () => { if (!AUTH_REQUIRED || !HAS_CLOUD_ENV) throw redirect({ to: "/dashboard" }); },
   component: Reset,
 });
 

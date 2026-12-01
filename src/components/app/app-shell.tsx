@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  LayoutDashboard, FlaskConical, ScanSearch, BookLock, ClipboardCheck, ScrollText, GitCompare, Settings, LogOut, ShieldCheck,
+  LayoutDashboard, FlaskConical, ScanSearch, BookLock, ClipboardCheck, ScrollText, GitCompare, Settings, LogOut, ShieldCheck, Sparkles,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarMenu,
@@ -10,7 +10,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { DEMO_USER } from "@/lib/access/demo-mode";
 import { PageGuide } from "@/components/app/page-guide";
+import { LOCAL_SYNTHETIC_DEMO } from "@/lib/access/cloud-env";
 
 const NAV = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
@@ -21,10 +23,16 @@ const NAV = [
   { title: "Human Review Queue", url: "/review", icon: ClipboardCheck },
   { title: "Revision Comparison", url: "/revisions", icon: GitCompare },
   { title: "Audit Trail", url: "/audit", icon: ScrollText },
+  { title: "Run Insights", url: "/insights", icon: Sparkles },
   { title: "Settings", url: "/settings", icon: Settings },
 ] as const;
 
 export function PrototypeBanner() {
+  if (LOCAL_SYNTHETIC_DEMO) return (
+    <div role="note" className="border-b border-warning/40 bg-warning/15 px-4 py-1.5 text-center text-xs font-semibold text-foreground">
+      Local Synthetic Demo — No Real Patient Data · Runs, reviews and audit records are saved on this computer only
+    </div>
+  );
   return (
     <div role="note" className="border-b bg-secondary text-secondary-foreground text-center text-xs font-medium py-1.5 px-4">
       Research Prototype — Synthetic Data Only — Not Clinically Validated
@@ -34,7 +42,7 @@ export function PrototypeBanner() {
 
 export function AppShell({ title, description, actions, children }: { title: string; description?: string; actions?: ReactNode; children: ReactNode }) {
   const path = useRouterState({ select: (s) => (s.resolvedLocation ?? s.location).pathname });
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isDemo } = useAuth();
   const navigate = useNavigate();
   return (
     <SidebarProvider>
@@ -66,8 +74,8 @@ export function AppShell({ title, description, actions, children }: { title: str
           </SidebarContent>
           <SidebarFooter className="group-data-[collapsible=icon]:hidden">
             <div className="rounded-lg bg-sidebar-accent p-3 text-xs">
-              <div className="truncate text-sidebar-accent-foreground">{user?.email}</div>
-              <div className="mt-0.5 text-sidebar-foreground/70">{isAdmin ? "Admin · Reviewer" : "Reviewer"}</div>
+              <div className="truncate text-sidebar-accent-foreground">{isDemo ? DEMO_USER.name : user?.email}</div>
+              <div className="mt-0.5 text-sidebar-foreground/70">{isDemo ? DEMO_USER.roleLabel : isAdmin ? "Admin · Reviewer" : "Reviewer"}</div>
             </div>
           </SidebarFooter>
         </Sidebar>
@@ -77,9 +85,11 @@ export function AppShell({ title, description, actions, children }: { title: str
             <SidebarTrigger />
             <div className="flex-1" />
             <PageGuide key={path} path={path} isAdmin={isAdmin} />
-            <Button variant="ghost" size="sm" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); }}>
-              <LogOut className="size-4" /> Sign out
-            </Button>
+            {isDemo ? <span className="rounded border border-border bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground">Demo mode · no sign-in</span> : (
+              <Button variant="ghost" size="sm" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); }}>
+                <LogOut className="size-4" /> Sign out
+              </Button>
+            )}
           </header>
           <main className="flex-1 px-4 py-8 md:px-8">
             <div className="mx-auto max-w-7xl space-y-6">

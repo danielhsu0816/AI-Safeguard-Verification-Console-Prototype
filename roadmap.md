@@ -10,6 +10,9 @@
 - [x] Distinguish independently executed checks, simulated candidates and unavailable live model runs.
 - [x] Apply professional blue styling and expose Group 2 evidence and mappings.
 - [x] Verify imports, execution logic and signed-in screens; save changes.
-- [ ] Previous security fixes await confirmation and initial administrator account selection.
+- [x] Selected record-read security findings resolved in the prior staff-only policy migration.
 - [x] Add page-specific interactive guidance for uploads, document interpretation, reviews and report downloads.
 - [x] Verify walkthrough navigation, control highlighting and mobile layout without changing stored results.
+- [x] Verify clean credential-free installation, tests, production build and local launch (Linux; physical Windows not available).
+- [x] Verify all 32 Group 2 cases and run → evidence → review → revision → audit workflows offline.
+- [x] Finalize documentation and accurate QA report; inspect and export the clean GitHub-ready ZIP.
