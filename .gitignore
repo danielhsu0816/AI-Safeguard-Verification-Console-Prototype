@@ -30,3 +30,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+*.pem
+tsconfig.tsbuildinfo
+coverage
+.local-demo/

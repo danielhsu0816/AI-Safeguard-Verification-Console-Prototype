@@ -29,6 +29,13 @@
       "when": 1795473567390,
       "tag": "0003_group2_provisional_execution_states",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796091239398,
+      "tag": "0004_restrict_staff_reads",
+      "breakpoints": true
     }
   ]
 }

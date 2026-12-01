@@ -1,4 +1,4 @@
-export type GuidePath = "/dashboard" | "/tests" | "/verify" | "/registry" | "/group2" | "/review" | "/revisions" | "/audit" | "/settings" | "/auth" | "/reset-password";
+export type GuidePath = "/dashboard" | "/tests" | "/verify" | "/registry" | "/group2" | "/review" | "/revisions" | "/audit" | "/insights" | "/settings" | "/auth" | "/reset-password";
 
 export interface GuideStep {
   title: string;
@@ -17,6 +17,15 @@ export interface PageGuideContent {
 }
 
 export const PAGE_GUIDES: Record<GuidePath, PageGuideContent> = {
+  "/insights": {
+    title: "Run Insights",
+    steps: [
+      { title: "Choose a date range", description: "Only records from these days are summarised.", instructions: ["Pick a start and end date.", "Test runs, review decisions and audit events from that window are counted on the server."], control: { label: "Start date", selector: 'input[aria-label="Start date"]' } },
+      { title: "Ask a question", description: "Ask about trends or which cases need a look.", instructions: ["Type a question or pick a suggested one.", "Select Ask to get a written summary, trends and cases needing attention."], control: { label: "Ask", selector: 'button[data-guide="ask-insights"]' } },
+      { title: "Check the summary against the counts", description: "The written summary is generated; the counts are exact.", instructions: ["The counts panel is calculated directly from stored records.", "Open a flagged case in Evidence Verification before acting on it."], caution: "Summaries cover synthetic records only and are not clinical advice or validation." },
+    ],
+    questions: [{ question: "What data is sent for the summary?", answer: "Only a digest of counts, decisions, reason codes, case IDs and short reviewer rationales. No note text is sent." }, { question: "Can the summary be wrong?", answer: "Yes. It is generated. Case IDs it names are checked against the records, and the counts panel shows the exact figures." }],
+  },
   "/dashboard": {
     title: "Dashboard",
     steps: [

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActor } from "@/lib/access/actor-middleware";
+import { DEMO_USER } from "@/lib/access/demo-mode";
 import { evaluateFinding } from "@/lib/guardrail/engine";
 import { ExternalEvaluationRequestSchema, type ValidatedFinding } from "@/lib/guardrail/adapter";
 import { DECISIONS, type RuleRecord, type SourceRecord } from "@/lib/guardrail/types";
@@ -13,14 +14,14 @@ import type { CheckResult } from "@/lib/guardrail/types";
 import { compareExpected, executeFixture, ExecutionMode } from "./group2/runner";
 import { originalRules, workbookModels } from "./group2/import";
 
-type Ctx = { supabase: SupabaseClient<Database>; userId: string };
+type Ctx = { supabase: SupabaseClient<Database>; userId: string; demo?: boolean };
 const json = (v: unknown): Json => JSON.parse(JSON.stringify(v)) as Json;
 const record = (v: unknown): Record<string, unknown> => v && typeof v === "object" && !Array.isArray(v) ? v as Record<string, unknown> : {};
 async function writer(c: Ctx) {
   await requireRole(c, ["admin", "reviewer"]);
   // Privileged writes are necessary: browser roles are read-only, so they cannot forge verified decisions.
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin;
+  const { privilegedClient } = await import("@/lib/access/backend.server");
+  return privilegedClient();
 }
 async function passageHash(text: string) {
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -28,6 +29,7 @@ async function passageHash(text: string) {
 }
 
 async function getRoles(c: Ctx) {
+  if (c.demo) return new Set<string>(DEMO_USER.roles);
   const { data } = await c.supabase.from("user_roles").select("role").eq("user_id", c.userId);
   return new Set<string>((data ?? []).map((r: { role: string }) => r.role));
 }
@@ -120,7 +122,7 @@ async function runOne(c: Ctx, caseId: string, reg: Awaited<ReturnType<typeof loa
 }
 
 export const runTestCase = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActor])
   .inputValidator((d: unknown) => z.object({ case_id: z.string().min(1).max(50), mode: ExecutionMode.default("automatic") }).parse(d))
   .handler(async ({ data, context }) => {
     await requireRole(context, ["admin", "reviewer"]);
@@ -129,7 +131,7 @@ export const runTestCase = createServerFn({ method: "POST" })
   });
 
 export const runAllTestCases = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActor])
   .inputValidator((d: unknown) => z.object({ mode: ExecutionMode.default("automatic") }).parse(d))
   .handler(async ({ context, data }) => {
     await requireRole(context, ["admin", "reviewer"]);
@@ -141,7 +143,7 @@ export const runAllTestCases = createServerFn({ method: "POST" })
   });
 
 export const markTestStatus = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActor])
   .inputValidator((d: unknown) =>
     z.object({ case_id: z.string().min(1), execution_status: z.literal("not_executed"), rationale: z.string().trim().min(10).max(1000) }).parse(d))
   .handler(async ({ data, context }) => {
@@ -173,7 +175,7 @@ const ImportRowSchema = z.object({
 export type ImportRow = z.infer<typeof ImportRowSchema>;
 
 export const importTestCases = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActor])
   .inputValidator((d: unknown) => z.object({ rows: z.array(ImportRowSchema).min(1).max(500) }).parse(d))
   .handler(async ({ data, context }) => {
     await requireRole(context, ["admin"]);
@@ -193,7 +195,7 @@ export const importTestCases = createServerFn({ method: "POST" })
   });
 
 export const submitReview = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActor])
   .inputValidator((d: unknown) =>
     z.object({
       evaluation_id: z.string().uuid(),
@@ -227,7 +229,7 @@ const RuleInput = z.object({
   approved_by: z.string().max(100).nullable(),
 });
 export const saveRule = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActor])
   .inputValidator((d: unknown) => RuleInput.parse(d))
   .handler(async ({ data, context }) => {
     await requireRole(context, ["admin"]);
@@ -261,7 +263,7 @@ const SourceInput = z.object({
   approved_passage: z.string().max(5000).nullable(),
 });
 export const saveSource = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActor])
   .inputValidator((d: unknown) => SourceInput.parse(d))
   .handler(async ({ data, context }) => {
     await requireRole(context, ["admin"]);
@@ -277,7 +279,7 @@ export const saveSource = createServerFn({ method: "POST" })
   });
 
 export const addNoteVersion = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActor])
   .inputValidator((d: unknown) => z.object({ note_id: z.string().min(1), content: z.string().trim().min(10).max(20000) }).parse(d))
   .handler(async ({ data, context }) => {
     await requireRole(context, ["admin"]);
@@ -292,7 +294,7 @@ export const addNoteVersion = createServerFn({ method: "POST" })
   });
 
 export const updateSettings = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActor])
   .inputValidator((d: unknown) => z.object({ verifier_available: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
     await requireRole(context, ["admin"]);
@@ -303,7 +305,7 @@ export const updateSettings = createServerFn({ method: "POST" })
   });
 
 export const evaluateExternalRequest = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActor])
   .inputValidator((d: unknown) => ExternalEvaluationRequestSchema.parse(d))
   .handler(async ({ data, context }) => {
     await requireRole(context, ["admin", "reviewer"]);

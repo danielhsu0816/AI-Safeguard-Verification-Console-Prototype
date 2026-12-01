@@ -1,13 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActor } from "@/lib/access/actor-middleware";
+import { DEMO_USER } from "@/lib/access/demo-mode";
 import { BUNDLE, caseInsert, originalCsv, parseGroup2Csv, sameOriginal, workbookModels } from "./group2/import";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
-type Context = { supabase: SupabaseClient<Database>; userId: string };
+type Context = { supabase: SupabaseClient<Database>; userId: string; demo?: boolean };
 async function importCsv(context: Context, csv: string, bundle = false) {
-  const { data: admin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+  const { data: admin, error: roleError } = context.demo ? { data: DEMO_USER.roles.includes("admin"), error: null } : await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (roleError || !admin) throw new Error("Only an authorized administrator can import fixtures.");
   const rows = parseGroup2Csv(csv);
   const ids = rows.map((r) => r.case_id);
@@ -17,7 +18,8 @@ async function importCsv(context: Context, csv: string, bundle = false) {
     const prev = existing?.find((e) => e.case_id === row.case_id);
     if (prev && !sameOriginal(prev.original_record, row)) throw new Error(`${row.case_id}: ID already exists with different original content. No cases overwritten; use a new reviewed fixture ID.`);
   }
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { privilegedClient } = await import("@/lib/access/backend.server");
+  const supabaseAdmin = await privilegedClient();
   if (bundle) {
     const models = workbookModels();
     const results = await Promise.all([
@@ -41,10 +43,10 @@ async function importCsv(context: Context, csv: string, bundle = false) {
 }
 
 export const importGroup2Csv = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActor])
   .inputValidator((d: unknown) => z.object({ csv: z.string().min(1).max(2_000_000) }).parse(d))
   .handler(({ data, context }) => importCsv(context, data.csv));
 
 export const importGroup2Bundle = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActor])
   .handler(({ context }) => importCsv(context, originalCsv, true));
